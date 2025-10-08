@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sunflower Bouquet — Click the Letter</title>
+
+<style>
+  :root{
+    --bg: #fff8f2;
+    --paper: #fffefc;
+    --accent: #d33f6a;
+    --ribbon-from: #e74b79;
+    --ribbon-to: #b22455;
+    --ribbon-text: #fff;
+    --stem: #2d8a4a;
+    --leaf: #2b7d45;
+    --shadow: rgba(45, 40, 50, 0.12);
+    --font: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+  }
+
+  html,body{height:100%;margin:0}
+  body{
+    background: linear-gradient(180deg,var(--bg),#fff);
+    font-family: var(--font);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    color:#2b2b2b;
+  }
+
+  .stage{
+    width:min(920px, 96vw);
+    display:grid;
+    grid-template-columns: 1fr 380px;
+    gap:28px;
+    align-items:center;
+    position:relative;
+  }
+
+  @media (max-width:900px){
+    .stage{grid-template-columns: 1fr; padding-bottom:24px;}
+  }
+
+  .card{
+    background: linear-gradient(180deg,#fff,#fffefc);
+    border-radius:18px;
+    padding:34px;
+    box-shadow: 0 8px 30px var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:460px;
+  }
+
+  .bouquet {
+    width:100%;
+    max-width:520px;
+    height:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  .letter-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .ribbon-pill{
+    background: linear-gradient(90deg,var(--ribbon-from),var(--ribbon-to));
+    color: var(--ribbon-text);
+    padding:10px 18px;
+    border-radius:14px;
+    font-weight:700;
+    letter-spacing:.4px;
+    font-size:14px;
+    box-shadow: 0 8px 18px rgba(178,36,85,0.12);
+    display:inline-block;
+    text-align:center;
+    white-space:nowrap;
+  }
+
+  .letter{
+    width:300px;
+    height:190px;
+    background: linear-gradient(180deg,#ffd6e6,#ffb7cf);
+    border-radius:12px;
+    box-shadow: 0 10px 28px rgba(20,20,30,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+    border:1px solid rgba(0,0,0,0.04);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    cursor:pointer;
+    transform-origin:center;
+    transition:transform .18s ease, box-shadow .18s ease;
+    user-select:none;
+    overflow:visible;
+  }
+
+  .letter:hover{ transform: translateY(-6px); box-shadow: 0 20px 44px rgba(0,0,0,0.12) }
+
+  .envelope-flap{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:56%;
+    border-top-left-radius:12px;
+    border-top-right-radius:12px;
+    background: linear-gradient(180deg,#ffdfe9,#ffc3da);
+    transform-origin:top center;
+    clip-path: polygon(0 0, 50% 68%, 100% 0, 100% 100%, 0 100%);
+    transition: transform .28s cubic-bezier(.2,.9,.2,1);
+    border-bottom:1px solid rgba(0,0,0,0.03);
+    pointer-events:none;
+  }
+
+  .letter .stamp{
+    position:absolute;
+    right:14px;
+    top:16px;
+    width:44px;
+    height:34px;
+    border-radius:8px;
+    background: linear-gradient(180deg,#ffd9e6,#ff9fc1);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    color:#6b052a;
+    font-size:14px;
+    box-shadow: inset 0 -4px 10px rgba(0,0,0,0.06);
+    pointer-events:none;
+  }
+
+  .sr-only {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(10, 12, 18, 0.45);
+    z-index:1200;
+    padding:24px;
+  }
+
+  .modal{
+    width:min(720px, 96vw);
+    background: white;
+    border-radius:12px;
+    padding:22px;
+    box-shadow: 0 18px 50px rgba(10,12,18,0.3);
+    transform-origin:center;
+    transform: translateY(18px) scale(.98);
+    transition: transform .18s ease, opacity .18s ease;
+  }
+
+  .modal.open{ transform: translateY(0) scale(1); }
+  .modal h2{ margin:0 0 8px 0; font-size:20px; }
+  .modal p{ margin:0 0 14px 0; line-height:1.5; color:#333 }
+  .modal .actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:8px }
+
+  .btn{
+    border:0;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    background:var(--accent);
+    color:white;
+    box-shadow: 0 6px 18px rgba(180,50,95,0.14);
+  }
+
+  .btn.ghost{
+    background:transparent;
+    color:#3b3b3b;
+    border:1px solid rgba(0,0,0,0.06);
+    box-shadow:none;
+  }
+
+  /* CSS Sunflower Styles */
+  .sunflower {
+    position: relative;
+    width: 200px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .stem {
+    position: absolute;
+    bottom: 0;
+    width: 12px;
+    height: 200px;
+    background: linear-gradient(to top, #3aa65d, #256a38);
+    border-radius: 6px;
+    z-index: 1;
+  }
+
+  .leaf {
+    position: absolute;
+    width: 40px;
+    height: 30px;
+    background-color: var(--leaf);
+    border-radius: 0 50% 0 50%;
+    z-index: 2;
+  }
+
+  .leaf.left {
+    left: 55px;
+    bottom: 40px;
+    transform: rotate(-10deg);
+  }
+
+  .leaf.right {
+    right: 60px;
+    bottom: 80px;
+    transform: rotate(90deg) scaleX(-1);
+  }
+
+  .flower {
+    position: absolute;
+    top: 0;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3;
+  }
+
+  .center {
+    bottom: 10px;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle, #3b2508, #1f1205);
+    border-radius: 50%;
+    position: absolute;
+    z-index: 3;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .petal {
+    position: absolute;
+    width: 30px;
+    height: 60px;
+    background: linear-gradient(to bottom, #ffec7b, #f7b801);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform-origin: center bottom;
+    box-shadow: inset 0 0 5px rgba(216, 155, 0, 0.3);
+    border: 1px solid rgba(216, 155, 0, 0.5);
+  }
+
+  /* Create 8 petals around the center */
+  .petal:nth-child(1) { transform: rotate(0deg) translateY(-30px); }
+  .petal:nth-child(2) { transform: rotate(45deg) translateY(-30px); }
+  .petal:nth-child(3) { transform: rotate(90deg) translateY(-30px); }
+  .petal:nth-child(4) { transform: rotate(135deg) translateY(-30px); }
+  .petal:nth-child(5) { transform: rotate(180deg) translateY(-30px); }
+  .petal:nth-child(6) { transform: rotate(225deg) translateY(-30px); }
+  .petal:nth-child(7) { transform: rotate(270deg) translateY(-30px); }
+  .petal:nth-child(8) { transform: rotate(315deg) translateY(-30px); }
+
+  .shadow {
+    position: absolute;
+    bottom: -10px;
+    width: 140px;
+    height: 20px;
+    background: rgba(39, 29, 29, 0.06);
+    border-radius: 50%;
+    z-index: 0;
+  }
+</style>
+</head>
+<body>
+  <audio id="bg-music" autoplay loop>
+    <source src= "Daylight.mp3" type="audio/mpeg">
+  </audio>
+  <main class="stage" aria-labelledby="title">
+
+    <div class="card" aria-hidden="false">
+      <!-- 🌻 CSS Sunflower Bouquet -->
+      <div class="bouquet" role="img" aria-label="Bouquet of sunflowers with ribbon">
+        <div class="sunflower">
+          <div class="stem"></div>
+          <div class="leaf left"></div>
+          <div class="leaf right"></div>
+          <div class="flower">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="center"></div>
+          </div>
+          <div class="ribbon">
+            <div class="ribbon-left"></div>
+            <div class="ribbon-right"></div>
+            <div class="ribbon-bow"></div>
+          </div>
+          <div class="shadow"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="letter-wrap" aria-label="Letter and ribbon">
+      <div class="ribbon-pill" role="note">To my Babyloves</div>
+      <button class="letter" id="openLetter" aria-controls="messageModal" aria-expanded="false">
+        <span class="sr-only">Open letter — press enter or space</span>
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <div class="stamp" aria-hidden="true">❤</div>
+      </button>
+    </aside>
+
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
+      <div class="modal" id="messageModal" role="document">
+        <p id="modalText">
+          Notnac, for our second monthsary I'd like to invite you to a game date 🎮<br>
+          This short letter is just an invitation notnac kaya wag ka po magtampo ha na very short lang 🤨<br>
+          Anyway, October 17-20 is good my tentative date because I have progress defense on 16 😭<br>
+          I'll be waiting for your reply my daylight, I love you so much 💖<br><br>
+
+          PS. You can bring Harry, Larry, and Gary 🐾<br><br>
+
+          Your Babyloves<br>
+          Patric
+        </p>
+        <div class="actions">
+          <button class="btn ghost" id="closeBtn">Close</button>
+          <button class="btn" id="okBtn">Thanks!</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const openLetterBtn = document.getElementById('openLetter');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const messageModal = document.getElementById('messageModal');
+  const closeBtn = document.getElementById('closeBtn');
+  const okBtn = document.getElementById('okBtn');
+
+  function openModal() {
+    modalBackdrop.style.display = 'flex';
+    requestAnimationFrame(() => messageModal.classList.add('open'));
+    modalBackdrop.setAttribute('aria-hidden','false');
+    openLetterBtn.setAttribute('aria-expanded','true');
+    closeBtn.focus();
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    messageModal.classList.remove('open');
+    setTimeout(()=> {
+      modalBackdrop.style.display = 'none';
+    }, 160);
+    modalBackdrop.setAttribute('aria-hidden','true');
+    openLetterBtn.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+    openLetterBtn.focus();
+  }
+
+  openLetterBtn.addEventListener('click', openModal);
+  openLetterBtn.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openModal();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  okBtn.addEventListener('click', closeModal);
+
+  modalBackdrop.addEventListener('click', (e) => {
+    if(e.target === modalBackdrop) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalBackdrop.style.display === 'flex') {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('focus', function(e){
+    if(modalBackdrop.style.display === 'flex') {
+      if(!modalBackdrop.contains(e.target)){
+        e.stopPropagation();
+        closeBtn.focus();
+      }
+    }
+  }, true);
+</script>
+</body>
+</html>
